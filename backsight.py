@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""framestep: local frame-by-frame video review for OSINT investigators.
+"""backsight: local frame-by-frame video review for OSINT investigators.
 
 Fetches a video from Telegram, YouTube, Slack, Discord, a generic web page or
 a local file, keeps the original with hashes and retrieval metadata, extracts
 frames with their real timestamps, and serves a review UI on 127.0.0.1.
 
-    python3 framestep.py                       start the UI (http://127.0.0.1:8567)
-    python3 framestep.py ingest URL [options]  fetch and extract from the command line
-    python3 framestep.py --help
+    python3 backsight.py                       start the UI (http://127.0.0.1:8567)
+    python3 backsight.py ingest URL [options]  fetch and extract from the command line
+    python3 backsight.py --help
 
 Standard library only. Needs yt-dlp, ffmpeg and ffprobe on PATH.
 """
@@ -36,7 +36,7 @@ from pathlib import Path
 VERSION = "0.1.0"
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "web"
-CASES = Path(os.environ.get("FRAMESTEP_CASES", ROOT / "cases")).resolve()
+CASES = Path(os.environ.get("BACKSIGHT_CASES", ROOT / "cases")).resolve()
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 
 SOURCES = {
@@ -196,7 +196,7 @@ def new_case(opts: dict) -> Path:
     (d / "items").mkdir()
     write_case(d, {
         "id": d.name, "label": opts.get("label") or label, "created_utc": utcnow(), "status": "queued",
-        "framestep": VERSION,
+        "backsight": VERSION,
         "source": {"type": opts.get("type"), "url": opts.get("url") or "", "path": opts.get("path") or "",
                    "filename": opts.get("filename") or ""},
         "options": redact(opts), "retrieval": {}, "items": [], "warnings": [],
@@ -528,7 +528,7 @@ def run_job(job: Job, o: dict) -> None:
         case["retrieval"] = {**fetch(job, o, d / "original"),
                              "tools": {"yt-dlp": tool_version(["yt-dlp", "--version"]),
                                        "ffmpeg": tool_version(["ffmpeg", "-version"]),
-                                       "framestep": VERSION}}
+                                       "backsight": VERSION}}
         vids = []
         for p in sorted((d / "original").iterdir()):
             if p.is_file() and p.suffix.lower() not in SKIP_SUFFIXES and not p.name.endswith(".http.json"):
@@ -604,7 +604,7 @@ def report_md(d: Path) -> str:
     marks = json.loads((d / "marks.json").read_text(encoding="utf-8") or "[]")
     src, r = c.get("source", {}), c.get("retrieval", {})
     L = [f"# Video review: {c.get('label', d.name)}", "",
-         f"Case `{c.get('id')}` · created {c.get('created_utc')} · framestep {c.get('framestep')}", "",
+         f"Case `{c.get('id')}` · created {c.get('created_utc')} · backsight {c.get('backsight')}", "",
          "## Source", "", "| Field | Value |", "|---|---|",
          f"| Type | {SOURCES.get(src.get('type'), src.get('type'))} |"]
     if src.get("url"):
@@ -687,7 +687,7 @@ def build_package(d: Path, include_video: bool) -> Path:
 # ---------------------------------------------------------------- HTTP
 
 class Handler(http.server.BaseHTTPRequestHandler):
-    server_version = f"framestep/{VERSION}"
+    server_version = f"backsight/{VERSION}"
 
     def log_message(self, fmt, *args):  # quiet; errors still go to stderr
         if args and str(args[1] if len(args) > 1 else "").startswith(("4", "5")):
@@ -922,7 +922,7 @@ def check_tools() -> list[str]:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(prog="framestep", description=__doc__.split("\n\n")[0])
+    ap = argparse.ArgumentParser(prog="backsight", description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd")
     sv = sub.add_parser("serve", help="start the review UI (default)")
     sv.add_argument("--port", type=int, default=8567)
@@ -963,7 +963,7 @@ def main() -> None:
     port = getattr(a, "port", 8567)
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler)
     url = f"http://127.0.0.1:{port}/"
-    print(f"framestep {VERSION} on {url}  (cases in {CASES})  Ctrl+C to stop")
+    print(f"backsight {VERSION} on {url}  (cases in {CASES})  Ctrl+C to stop")
     if not getattr(a, "no_open", False):
         threading.Timer(0.6, lambda: subprocess.run(
             ["open" if sys.platform == "darwin" else "xdg-open", url], capture_output=True)).start()

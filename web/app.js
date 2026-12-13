@@ -30,7 +30,7 @@
     discord: 'Right-click the video in Discord → Copy Link to get a <code>cdn.discordapp.com/attachments/…</code> URL. These links expire; copy a fresh one if you get HTTP 403.',
     web: 'Any page yt-dlp supports (X/Twitter, TikTok, Instagram, Facebook, VK, Rumble and ~1,800 more), a direct .mp4 link, or an .m3u8 stream. Falls back to a direct download.',
     'local-upload': 'Copies the file into a new case. The original on disk is not changed.',
-    'local-path': 'Path on the machine running framestep. The file is copied into the case and its original path and modified time are recorded.',
+    'local-path': 'Path on the machine running backsight. The file is copied into the case and its original path and modified time are recorded.',
   };
   const SHOW = {
     telegram: ['url', 'net', 'ytdlp'], youtube: ['url', 'net', 'ytdlp'], web: ['url', 'net', 'ytdlp'],

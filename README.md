@@ -1,6 +1,8 @@
-# framestep
+# Backsight
 
-Frame-by-frame video review for OSINT investigators. Paste a link or drop a file. framestep keeps the original with hashes and retrieval metadata, extracts frames with their real timestamps, and gives you a viewer to step through them, flip and level the image, mark frames with notes, and export an evidence package.
+> In surveying, a *backsight* is a reading taken back to a known point to fix your own position.
+
+Frame-by-frame video review for OSINT investigators. Paste a link or drop a file. Backsight keeps the original with hashes and retrieval metadata, extracts frames with their real timestamps, and gives you a viewer to step through them, flip and level the image, mark frames with notes, and export an evidence package.
 
 Everything runs on your machine. The server listens on `127.0.0.1` only.
 
@@ -19,20 +21,20 @@ Keep yt-dlp up to date (`yt-dlp -U` or `brew upgrade yt-dlp`). Sites change ofte
 ## Run
 
 ```sh
-python3 framestep.py              # opens http://127.0.0.1:8567
-python3 framestep.py serve --port 9000 --no-open
+python3 backsight.py              # opens http://127.0.0.1:8567
+python3 backsight.py serve --port 9000 --no-open
 ```
 
 Or from the command line, without the UI:
 
 ```sh
-python3 framestep.py ingest https://t.me/channel/1234
-python3 framestep.py ingest https://youtu.be/VIDEO --start 1:20 --end 1:45
-python3 framestep.py ingest ~/Downloads/clip.mp4 --fps 5 --label "Clip from tip line"
-python3 framestep.py ingest --help
+python3 backsight.py ingest https://t.me/channel/1234
+python3 backsight.py ingest https://youtu.be/VIDEO --start 1:20 --end 1:45
+python3 backsight.py ingest ~/Downloads/clip.mp4 --fps 5 --label "Clip from tip line"
+python3 backsight.py ingest --help
 ```
 
-Cases are written to `./cases/`. Set `FRAMESTEP_CASES=/path/to/evidence` to keep them somewhere else, for example on an encrypted volume.
+Cases are written to `./cases/`. Set `BACKSIGHT_CASES=/path/to/evidence` to keep them somewhere else, for example on an encrypted volume.
 
 ## Sources
 
@@ -43,7 +45,7 @@ Cases are written to `./cases/`. Set `FRAMESTEP_CASES=/path/to/evidence` to keep
 | Slack | The file's own link, `files.slack.com/files-pri/…` | Direct download with a Slack token (`xoxp-`/`xoxb-` with `files:read`), or yt-dlp with cookies from a browser signed in to the workspace. Message links are rejected with instructions. |
 | Discord | Attachment link from right-click → Copy Link, `cdn.discordapp.com/attachments/…` | Direct download. These links are signed and expire, so copy a fresh one if you get HTTP 403. Message links are rejected with instructions. |
 | Generic web | Any page yt-dlp supports (X/Twitter, TikTok, Instagram, Facebook, VK, Rumble and more), a direct `.mp4`, or an `.m3u8` stream | yt-dlp, then a direct download if yt-dlp can't handle the link. |
-| Local file | Upload in the browser, or a path on the machine running framestep | Copied into the case. For a path, the original location, size and modified time are recorded. |
+| Local file | Upload in the browser, or a path on the machine running Backsight | Copied into the case. For a path, the original location, size and modified time are recorded. |
 
 **Access options:** *Cookies from browser* lets yt-dlp read your signed-in session from Chrome, Firefox, Safari, Edge, Brave and others. *Extra headers* adds custom request headers. Tokens and headers are used for the request only. They are never written to the case, the log or the report, and the recorded command shows them as `<redacted>`.
 
@@ -102,12 +104,16 @@ The **evidence package** (zip) holds `report.md`, `case.json`, `marks.json`, `lo
 - The server binds to `127.0.0.1`. It rejects requests whose `Host` isn't localhost (DNS rebinding) and non-GET requests from other origins.
 - URLs must be `http(s)`. They are passed to yt-dlp after `--`, so a URL can't become an option. Nothing runs through a shell.
 - File serving is limited to `original/` and `items/` inside a case folder. Case IDs are validated and paths are resolved before use.
-- Treat downloaded files as untrusted. framestep only probes and decodes them with ffmpeg, but keep ffmpeg updated too.
+- Treat downloaded files as untrusted. Backsight only probes and decodes them with ffmpeg, but keep ffmpeg updated too.
 
 ## Layout
 
 ```
-framestep.py   server, CLI and processing pipeline (standard library only)
+backsight.py   server, CLI and processing pipeline (standard library only)
 web/           viewer UI (vanilla HTML, CSS, JS)
 cases/         your cases (git-ignored)
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
