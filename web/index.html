@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>framestep</title>
+<link rel="stylesheet" href="/web/style.css">
+</head>
+<body>
+<aside id="left">
+  <div class="brand"><b>framestep</b> <span id="ver"></span></div>
+
+  <section class="card">
+    <h2>New case</h2>
+    <form id="ingest" autocomplete="off">
+      <label class="field">Source
+        <select name="type" id="type">
+          <option value="telegram">Telegram post</option>
+          <option value="youtube">YouTube</option>
+          <option value="slack">Slack file</option>
+          <option value="discord">Discord attachment</option>
+          <option value="web">Generic web page or direct link</option>
+          <option value="local-upload">Local file (upload)</option>
+          <option value="local-path">Local file (path on this machine)</option>
+        </select>
+      </label>
+      <p class="help" id="help"></p>
+      <label class="field" data-for="url">URL <input name="url" type="url" placeholder="https://"></label>
+      <label class="field" data-for="path">Path <input name="path" placeholder="/Users/you/Downloads/video.mp4"></label>
+      <label class="field drop" data-for="upload" id="drop">
+        <input type="file" name="file" accept="video/*,.mkv,.ts,.m3u8,.flv,.3gp">
+        <span id="dropt">Choose or drop a video file</span>
+      </label>
+      <label class="field">Case label <input name="label" placeholder="optional"></label>
+
+      <details>
+        <summary>Access</summary>
+        <label class="field" data-for="net">Cookies from browser
+          <select name="cookies"><option value="">none</option></select>
+        </label>
+        <label class="field" data-for="token">Slack token <input name="token" type="password" placeholder="xoxp-… or xoxb-… (never saved)"></label>
+        <label class="field" data-for="net">Extra headers <textarea name="headers" rows="2" placeholder="Name: value (one per line, never saved)"></textarea></label>
+        <label class="check" data-for="ytdlp"><input type="checkbox" name="all_items"> Every video in the post or playlist</label>
+        <label class="check" data-for="ytdlp"><input type="checkbox" name="single"> Prefer a single file (no stream merge)</label>
+      </details>
+
+      <details>
+        <summary>Frames</summary>
+        <div class="seg">
+          <label><input type="radio" name="mode" value="all" checked> Every frame</label>
+          <label><input type="radio" name="mode" value="fps"> Fixed rate</label>
+          <input name="fps" type="number" min="0.1" max="240" step="0.1" value="5" title="frames per second"> fps
+        </div>
+        <div class="two">
+          <label class="field">Start <input name="start" placeholder="0 or 00:01:20"></label>
+          <label class="field">End <input name="end" placeholder="end"></label>
+        </div>
+        <div class="two">
+          <label class="field">Max width <input name="max_width" type="number" min="0" placeholder="original"></label>
+          <label class="field">Frame limit <input name="max_frames" type="number" min="1" id="maxf"></label>
+        </div>
+      </details>
+
+      <button type="submit" class="primary" id="go">Fetch and extract</button>
+      <p class="err" id="ferr"></p>
+    </form>
+  </section>
+
+  <section id="jobs"></section>
+
+  <section class="card grow">
+    <h2>Cases <button class="link" id="refresh" title="Refresh">↻</button></h2>
+    <input id="filter" placeholder="Filter cases">
+    <div id="cases"></div>
+  </section>
+</aside>
+
+<main>
+  <header id="head">
+    <div class="title"><b id="ctitle">No case open</b> <a id="csrc" target="_blank" rel="noopener noreferrer"></a></div>
+    <select id="item" hidden></select>
+    <span id="cmeta" class="dim"></span>
+  </header>
+  <div id="stage">
+    <div id="wrap"><img id="frame" alt=""><div id="grid"></div><div id="hline"></div><div id="vline"></div></div>
+    <div id="hud"></div>
+    <div id="empty">Open a case, or start a new one from a link or file.</div>
+  </div>
+  <footer>
+    <div class="scrubwrap"><input type="range" id="scrub" min="1" value="1"><div id="ticks"></div></div>
+    <div class="row">
+      <button id="first" title="Home">⏮</button>
+      <button id="back10" title="Shift+←">−10</button>
+      <button id="back1" title="←">−1</button>
+      <button id="play" title="Space" class="wide">▶ Play</button>
+      <button id="fwd1" title="→">+1</button>
+      <button id="fwd10" title="Shift+→">+10</button>
+      <button id="last" title="End">⏭</button>
+      <label>Frame <input type="number" id="goto" min="1"></label>
+      <label>Time <input id="gotot" placeholder="s or m:s" style="width:80px"></label>
+      <label>Speed <select id="speed">
+        <option value="0.05">0.05×</option><option value="0.1">0.1×</option><option value="0.25">0.25×</option>
+        <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+      <label><input type="checkbox" id="loop"> Loop</label>
+    </div>
+    <div class="row">
+      <button id="mirror" title="M">⇋ Mirror</button>
+      <label>Roll <input type="range" id="roll" min="-90" max="90" step="0.5" value="0"> <span id="rollv" class="num">0°</span></label>
+      <label>Bright <input type="range" id="bright" min="0.2" max="3" step="0.05" value="1"></label>
+      <label>Contrast <input type="range" id="contrast" min="0.2" max="3" step="0.05" value="1"></label>
+      <label><input type="checkbox" id="gray"> Grey</label>
+      <label><input type="checkbox" id="invert"> Invert</label>
+      <span class="sep"></span>
+      <button id="gridb" title="G">Grid</button>
+      <button id="hlineb" title="H">Level</button>
+      <span class="dim" id="zoomv">fit</span>
+      <button id="reset" title="0">Reset view</button>
+      <span class="sep"></span>
+      <button id="save" title="S">Save frame</button>
+      <button id="mark" title="B" class="accent">★ Mark</button>
+    </div>
+  </footer>
+</main>
+
+<aside id="right">
+  <nav class="tabs">
+    <button data-tab="marks" class="on">Marks</button>
+    <button data-tab="meta">Metadata</button>
+    <button data-tab="case">Case</button>
+  </nav>
+  <div class="tab on" id="tab-marks">
+    <div id="marks"></div>
+    <div class="bar">
+      <button id="expmd">Copy as Markdown</button>
+      <label class="btn">Import JSON<input type="file" id="imp" accept=".json" hidden></label>
+    </div>
+  </div>
+  <div class="tab" id="tab-meta"><div id="meta"></div></div>
+  <div class="tab" id="tab-case">
+    <div id="casebox"></div>
+  </div>
+  <div id="keys">
+    <kbd>Space</kbd> play · <kbd>←</kbd><kbd>→</kbd> step · <kbd>Shift</kbd>+arrow ±10 · <kbd>Home</kbd>/<kbd>End</kbd> ·
+    <kbd>M</kbd> mirror · <kbd>[</kbd><kbd>]</kbd> roll · <kbd>G</kbd> grid · <kbd>H</kbd> level · <kbd>B</kbd> mark ·
+    <kbd>N</kbd>/<kbd>P</kbd> next/prev mark · <kbd>S</kbd> save · <kbd>0</kbd> reset · scroll zoom, drag pan.
+    View changes never alter saved frames.
+  </div>
+</aside>
+<script src="/web/app.js"></script>
+</body>
+</html>
