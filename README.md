@@ -6,6 +6,17 @@ Frame-by-frame video review for OSINT investigators. Paste a link or drop a file
 
 Everything runs on your machine. The server listens on `127.0.0.1` only.
 
+![Backsight viewer: a case open at frame 351 with level lines on, four marked frames with notes in the side panel, and the new-case form set to a generic web link](docs/viewer.jpg)
+
+<details>
+<summary>Metadata tab and enhancement on a dark frame</summary>
+
+![Backsight showing a dark frame brightened (the HUD flags it ENHANCED) and the Metadata tab with hashes, platform metadata from yt-dlp, and container and stream details](docs/metadata.jpg)
+
+</details>
+
+<sub>Example footage: <i>Big Buck Bunny</i> trailer, © Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, fetched by Backsight from download.blender.org.</sub>
+
 ## Requirements
 
 - Python 3.9+ (standard library only, nothing to `pip install`)
@@ -111,6 +122,7 @@ The **evidence package** (zip) holds `report.md`, `case.json`, `marks.json`, `lo
 ```
 backsight.py   server, CLI and processing pipeline (standard library only)
 web/           viewer UI (vanilla HTML, CSS, JS)
+docs/          README screenshots
 cases/         your cases (git-ignored)
 ```
 

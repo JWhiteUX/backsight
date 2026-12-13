@@ -41,7 +41,8 @@ h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: v
 details { border-top: 1px solid var(--line); padding: 6px 0; }
 details summary { cursor: pointer; color: var(--dim); font-size: 12px; margin-bottom: 6px; }
 .seg { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; font-size: 12px; flex-wrap: wrap; }
-.seg input[type=number] { width: 58px; }
+.seg input[type=number] { width: 52px; }
+.nowrap { white-space: nowrap; display: inline-flex; gap: 4px; align-items: center; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .err { color: var(--bad); font-size: 12px; margin: 6px 0 0; white-space: pre-wrap; }
 .err:empty { display: none; }
