@@ -146,7 +146,8 @@
     history.replaceState(null, '', `#${encodeURIComponent(id)}`);
     $('ctitle').textContent = S.c.label;
     const src = S.c.source || {};
-    $('csrc').textContent = src.url ? src.url.replace(/^https?:\/\//, '') : '';
+    $('csrc').textContent = src.url ? (() => { try { return decodeURI(src.url); } catch { return src.url; } })().replace(/^https?:\/\//, '') : '';
+    $('csrc').title = src.url || '';
     $('csrc').href = src.url || '#';
     const items = S.c.items || [];
     $('item').hidden = items.length < 2;
